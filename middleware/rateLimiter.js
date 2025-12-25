@@ -2,6 +2,20 @@
 const rateLimit = require('express-rate-limit');
 
 // ============================================
+// HELPER: LOGGING FUNCTION
+// Prints a warning to the console when someone gets blocked
+// ============================================
+const logBlockedRequest = (req, type) => {
+  const userId = req.user ? `User: ${req.user.id}` : 'Guest';
+  const ip = req.ip;
+  const timestamp = new Date().toLocaleTimeString();
+  
+  // \x1b[31m makes the text RED in the terminal so you spot it easily
+  console.warn(`\x1b[31m⚠️ [${timestamp}] BLOCKED: ${type} Limit reached by ${userId} (IP: ${ip})\x1b[0m`);
+};
+
+
+// ============================================
 // AUTH LIMITER
 // ============================================
 const authLimiter = rateLimit({
