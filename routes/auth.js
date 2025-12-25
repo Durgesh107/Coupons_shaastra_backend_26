@@ -29,7 +29,7 @@ router.post('/request-otp', strictLimiter, async (req, res) => {
     user.otpExpiry = Date.now() + 10 * 60 * 1000;
     await user.save();
     
-    await sendOtpEmail(smail, otp);
+    await sendOtpEmail(smail, otp,'register');
     res.json({ message: 'OTP has been sent to your s-mail. Please check your inbox.' });
   } catch (error) {
     console.error('OTP Request Error:', error);
@@ -139,7 +139,7 @@ router.post('/forgot-password', strictLimiter, async (req, res) => {
       user.otp = otp;
       user.otpExpiry = Date.now() + 10 * 60 * 1000;
       await user.save();
-      await sendOtpEmail(smail, otp);
+      await sendOtpEmail(smail, otp,'reset');
     }
     
     res.json({ message: 'If this email is registered, a password reset OTP has been sent.' });
@@ -189,7 +189,7 @@ router.post('/forgot-spin-otp', [authMiddleware, strictLimiter], async (req, res
     user.otpExpiry = Date.now() + 10 * 60 * 1000;
     await user.save();
 
-    await sendOtpEmail(user.smail, otp, "S-Pin Reset");
+    await sendOtpEmail(user.smail, otp, 'spin');
     res.json({ message: 'OTP has been sent to your s-mail.' });
   } catch (error) {
     console.error('S-Pin OTP Error:', error);
