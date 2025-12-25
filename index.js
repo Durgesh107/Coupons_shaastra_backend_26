@@ -42,7 +42,7 @@ const onlineUsers = new Map();
 
 io.on("connection", (socket) => {
   // When frontend connects, it sends 'join_room' with userId
-  socket.on("join_room", (userId) => {
+  socket.on("join_room", (userId) => { //for registering socket.id to userid
     onlineUsers.set(userId, socket.id);
     console.log(`User ${userId} connected with socket ${socket.id}`);
   });
@@ -66,7 +66,7 @@ app.set('onlineUsers', onlineUsers);
 const testDbConnection = async () => {
   try {
     await sequelize.authenticate();
-    console.log('PostgreSQL database connected successfully! ✅');
+    console.log('PostgreSQL database connected successfully!');
     await sequelize.sync({ alter: true });
     console.log("All models were synchronized successfully.");
   } catch (error) {
@@ -74,6 +74,9 @@ const testDbConnection = async () => {
   }
 };
 testDbConnection();
+
+
+app.set('trust proxy', 1); // for ngnix setup as apirate limiter 
 
 app.use(cors({ origin: 'http://localhost:3000', credentials: true }));
 app.use(express.json());
@@ -91,8 +94,18 @@ app.use('/api/groups', groupRoutes);
 app.use('/api/wallet', walletRoutes);
 app.use('/api/vendor-management', vendorManagementRoutes);
 
+
+app.get('/debug/online-users', (req, res) => {
+  // Convert Map to an Object/Array so JSON can read it
+  const usersArray = Array.from(onlineUsers.entries());
+  res.json({
+    count: onlineUsers.size,
+    users: usersArray // Returns [[userId, socketId], [userId, socketId]]
+  });
+});
+
 app.get('/', (req, res) => {
-  res.send('Shaastra Wallet API is running with PostgreSQL... 🚀');
+  res.send('Shaastra Wallet API is running with PostgreSQL... ');
 });
 
 // [Change 4] Use server.listen instead of app.listen

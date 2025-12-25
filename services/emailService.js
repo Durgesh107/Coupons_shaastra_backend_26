@@ -2,7 +2,9 @@ const nodemailer = require('nodemailer');
 
 // Create a "transporter" - an object that can send email
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host:"smtp.mailersend.net",
+  port: 587,
+  secure:false,
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
@@ -11,7 +13,7 @@ const transporter = nodemailer.createTransport({
 
 const sendOtpEmail = async (to, otp) => {
   const mailOptions = {
-    from: process.env.EMAIL_USER,
+    from:  '"Shaastra" <noreply@shaastra.org>',
     to: to,
     subject: 'Your Shaastra Wallet Verification Code',
     text: `Your OTP for registration is: ${otp}. It is valid for 10 minutes.`,
