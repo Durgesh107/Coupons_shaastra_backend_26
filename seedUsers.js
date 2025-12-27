@@ -7,7 +7,7 @@ const User = require('./models/User'); // Adjust path if needed
 
 // Extract data from your image (passwords are null as users register later)
 const sampleUsers = [
-  { Department: 'Webops', Designation: 'Core', Name: 'Durgesh', 'Roll Number': 'EE22B135', 'Contact Number': '9949049990', 'Smail ID': 'ce23b073@smail.iitm.ac.in' }
+  { Department: 'WebOps', Designation: 'Core', Name: 'Durgesh', 'Roll Number': 'EE22B135', 'Contact Number': '9949049990', 'Smail ID': 'ce23b073@smail.iitm.ac.in' }
 
 ];
 

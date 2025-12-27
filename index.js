@@ -78,7 +78,13 @@ testDbConnection();
 
 app.set('trust proxy', 1); // for ngnix setup as apirate limiter 
 
-app.use(cors({ origin: 'http://localhost:3000', credentials: true }));
+app.use(cors({ 
+    origin: [
+        'http://localhost:3000',                          
+        'https://coupons-2k26-ix5a8.ondigitalocean.app'     
+    ], 
+    credentials: true 
+}));
 app.use(express.json());
 
 // --- 3. RE-ENABLE ALL ROUTES ---
