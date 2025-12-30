@@ -2,15 +2,15 @@ const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const { sequelize } = require('./config/database');
-const http = require('http'); // [Import 1]
-const { Server } = require('socket.io'); // [Import 2]
+const http = require('http'); 
+const { Server } = require('socket.io'); 
 
-// --- 1. IMPORT ALL MODELS ---
+// --- IMPORT MODELS ---
 const User = require('./models/User');
 const Transaction = require('./models/Transaction');
 const Group = require('./models/Group');
 
-// --- 2. DEFINE ASSOCIATIONS ---
+// --- DEFINE ASSOCIATIONS ---
 User.hasMany(Transaction, { as: 'SentTransactions', foreignKey: 'senderId' });
 User.hasMany(Transaction, { as: 'ReceivedTransactions', foreignKey: 'receiverId' });
 Transaction.belongsTo(User, { as: 'Sender', foreignKey: 'senderId' });
@@ -25,10 +25,10 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// [Change 1] Create HTTP server
+// Create HTTP server
 const server = http.createServer(app);
 
-// [Change 2] Initialize Socket.io
+// Initialize Socket.io
 const io = new Server(server, {
   cors: {
     origin: [
@@ -41,31 +41,24 @@ const io = new Server(server, {
   }
 });
 
-// [Change 3] Track Online Users (Map UserId -> SocketId)
-const onlineUsers = new Map();
-
+// --- SOCKET.IO LOGIC (Option 1: Rooms) ---
 io.on("connection", (socket) => {
-  // When frontend connects, it sends 'join_room' with userId
-  socket.on("join_room", (userId) => { //for registering socket.id to userid
-    onlineUsers.set(userId, socket.id);
-    console.log(`User ${userId} connected with socket ${socket.id}`);
+  console.log(`Socket connected: ${socket.id}`);
+
+  // When frontend emits "join_room" with their UserId...
+  socket.on("join_room", (userId) => {
+    // CRITICAL: Actually join the socket room named after the userId
+    socket.join(userId); 
+    console.log(`User ${userId} joined room: ${userId}`);
   });
 
   socket.on("disconnect", () => {
-    // Optional: Cleanup if needed
-    // Iterate entries to remove the disconnected socket if you want strict cleanup
-    for (let [id, socketId] of onlineUsers.entries()) {
-      if (socketId === socket.id) {
-        onlineUsers.delete(id);
-        break;
-      }
-    }
+    console.log("Socket disconnected", socket.id);
   });
 });
 
-// Make 'io' and 'onlineUsers' accessible in routes
+// Make 'io' accessible in routes
 app.set('io', io);
-app.set('onlineUsers', onlineUsers);
 
 const testDbConnection = async () => {
   try {
@@ -79,8 +72,7 @@ const testDbConnection = async () => {
 };
 testDbConnection();
 
-
-app.set('trust proxy', 1); // for ngnix setup as apirate limiter 
+app.set('trust proxy', 1); 
 
 app.use(cors({ 
     origin: [
@@ -92,7 +84,7 @@ app.use(cors({
 }));
 app.use(express.json());
 
-// --- 3. RE-ENABLE ALL ROUTES ---
+// --- ROUTES ---
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/user');
 const groupRoutes = require('./routes/groups');
@@ -105,21 +97,10 @@ app.use('/api/groups', groupRoutes);
 app.use('/api/wallet', walletRoutes);
 app.use('/api/vendor-management', vendorManagementRoutes);
 
-
-app.get('/debug/online-users', (req, res) => {
-  // Convert Map to an Object/Array so JSON can read it
-  const usersArray = Array.from(onlineUsers.entries());
-  res.json({
-    count: onlineUsers.size,
-    users: usersArray // Returns [[userId, socketId], [userId, socketId]]
-  });
-});
-
 app.get('/', (req, res) => {
   res.send('Shaastra Wallet API is running with PostgreSQL... ');
 });
 
-// [Change 4] Use server.listen instead of app.listen
 server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });

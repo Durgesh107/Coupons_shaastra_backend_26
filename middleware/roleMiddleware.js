@@ -2,15 +2,9 @@ const isFinanceCore = async (req, res, next) => {
   const User = require('../models/User');
   try {
     const user = await User.findByPk(req.user.id);
-    if (!user) {
-        return res.status(403).json({ message: 'User not found' });
-    }
-    const dept = user.department ? user.department.trim() : ''; 
-    const role = user.role ? user.role.trim() : '';
-    console.log(`DEBUG: Dept='${dept}', Role='${role}'`); 
-    const isFinance = (dept === 'Finance' && role === 'Core') || role === 'Finance Core';
-    const isWebOps = (dept === 'WebOps' && role === 'Core') || role === 'WebOps Core'; 
-    if (isFinance || isWebOps) {
+    const isFinance = (user.department === 'Finance' && user.role === 'Core') || user.role === 'Finance Core';
+    const isWebOps = (user.department === 'WebOps' && user.role === 'Core') || user.role === 'WebOps Core'; 
+    if (user && (isFinance || isWebOps)) {
       next(); 
     } else {
       res.status(403).json({ message: 'Forbidden: Access is restricted to Finance and WebOps Core members.' });
