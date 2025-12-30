@@ -33,7 +33,8 @@ const io = new Server(server, {
   cors: {
     origin: [
       "http://localhost:3000", 
-      "https://coupons-2k26-ix5a8.ondigitalocean.app"
+      "https://coupons-2k26-ix5a8.ondigitalocean.app",
+      "https://coupons.shaastra.org"
     ],
     methods: ["GET", "POST"],
     credentials: true
