@@ -85,7 +85,8 @@ app.set('trust proxy', 1); // for ngnix setup as apirate limiter
 app.use(cors({ 
     origin: [
         'http://localhost:3000',                          
-        'https://coupons-2k26-ix5a8.ondigitalocean.app'     
+        'https://coupons-2k26-ix5a8.ondigitalocean.app',
+        'https://coupons.shaastra.org'     
     ], 
     credentials: true 
 }));
